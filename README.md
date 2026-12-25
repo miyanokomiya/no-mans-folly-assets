@@ -29,33 +29,33 @@ $ deno run --allow-read --allow-write --allow-run build.ts ./assets/TARGET_DIREC
 - Directory structure is reflected to UI as it is.
 - A unique id is generated for each file. Ids are stable across runs — only new or modified files get a new id (detected via `git status`).
 
-### meta.json
-The script also maintains a `meta.json` alongside `index.json`:
+### search.json
+`search.json` in each target directory has words for searching. The app and the local MCP server read it, and never show the words.
 
-- New files are added with an empty tag list.
-- Existing entries (and their tags) are preserved.
-- Removed files are dropped.
-
-Pass `--no-meta` to skip updating `meta.json`:
-
+```json
+{
+  "Arch_Amazon-Simple-Queue-Service_64.svg": {"aka":["sqs"],"tags":["queue","dlq"]}
+}
 ```
-$ deno run --allow-read --allow-write --allow-run build.ts ./assets/TARGET_DIRECTORY --no-meta
-```
+
+- `aka`: Other names for the same thing. The local MCP server ranks them the highest.
+- `tags`: Related words.
+- Both are optional, and each item can have two or more words. The order doesn't matter.
+- Files having the same name in different directories share the words.
+
+Write the words by hand. The script keeps them, and:
+
+- New templates are added with empty tags. Icons aren't added, because their file names are mostly enough.
+- Removed files are dropped. When a file is renamed, move its words to the new name before running the script.
+
+`meta.json` in `assets/templates` is the previous format for old versions of the app. It's no longer updated, and can be deleted when those versions are no longer used.
 
 ## External icons
-Put icon files under `assets/shapes` and run `build.ts` with `--no-meta`:
+Put icon files under `assets/shapes` and run `build.ts`:
 
 ```
-$ deno run --allow-read --allow-write --allow-run build.ts ./assets/shapes/TARGET_DIRECTORY --no-meta
+$ deno run --allow-read --allow-write --allow-run build.ts ./assets/shapes/TARGET_DIRECTORY
 ```
-
-### Nicknames
-`meta.json` of external icons is written by hand, and only has icons that need other names than their file name to be found.
-e.g. `"Arch_Amazon-Simple-Queue-Service_64.svg": ["sqs", "queue"]`
-
-- Put the most common one first. The local MCP server prioritizes it. Each of them can have two or more words.
-- Both the icon panel of the app and the local MCP server use it for searching.
-- `--no-meta` keeps this file as it is. When icon files are renamed or removed, update it as well.
 
 ## Template SVGs
 Put template files under `assets/templates` and run `build.ts`:

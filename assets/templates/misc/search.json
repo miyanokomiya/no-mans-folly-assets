@@ -1,0 +1,15 @@
+{
+  "class_entities.folly.svg": {"tags":["class","entity","uml","object","attribute","field"]},
+  "class_relations.folly.svg": {"tags":["class","relation","uml","inheritance","association","dependency"]},
+  "clip_01.folly.svg": {"tags":["clipping","clip","mask","crop"]},
+  "clip_02_crop-outside-border.folly.svg": {"tags":["clipping","clip","crop","outside","border","mask"]},
+  "shapes_01_text-containers.folly.svg": {"tags":["shape","text","container","label","box"]},
+  "shapes_02_plains.folly.svg": {"tags":["shape","plain","basic","rectangle","circle","polygon"]},
+  "shapes_03_ribbons.folly.svg": {"tags":["shape","ribbon","banner","decoration"]},
+  "shapes_04_brackets.svg": {"tags":["shape","bracket","brace","grouping"]},
+  "shapes_05_tetriminos.folly.svg": {"tags":["shape","tetrimino","tetris","block","puzzle"]},
+  "shapes_10_polygons_convex_fulfilled.svg": {"tags":["shape","polygon","convex","filled","geometry"]},
+  "shapes_11_polygons_concave_fulfilled.svg": {"tags":["shape","polygon","concave","filled","geometry","star"]},
+  "shapes_12_polygons_convex_regular.svg": {"tags":["shape","polygon","convex","regular","outline","geometry"]},
+  "shapes_13_polygons_concave_regular.svg": {"tags":["shape","polygon","concave","regular","outline","geometry","star"]}
+}

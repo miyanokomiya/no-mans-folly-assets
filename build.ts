@@ -79,34 +79,47 @@ function collectLeafKeys(result: Result): Set<string> {
   return keys;
 }
 
-function loadExistingMeta(dir: string): Record<string, string[]> {
+interface SearchWords {
+  // Other names for the same thing. e.g. "sqs"
+  aka?: string[];
+  // Related words. e.g. "queue"
+  tags?: string[];
+}
+type SearchIndex = Record<string, SearchWords>;
+
+function loadExistingSearch(dir: string): SearchIndex {
+  let text: string;
   try {
-    return JSON.parse(Deno.readTextFileSync(`${dir}/meta.json`));
-  } catch {
-    return {};
+    text = Deno.readTextFileSync(`${dir}/search.json`);
+  } catch (e) {
+    if (e instanceof Deno.errors.NotFound) return {};
+    throw e;
   }
+  // Words are written by hand, so never discard them even when the file is broken.
+  return JSON.parse(text);
 }
 
-function updateMeta(dir: string, result: Result) {
-  const existing = loadExistingMeta(dir);
-  const current = collectLeafKeys(result);
-  const updated: Record<string, string[]> = {};
-  for (const key of current) {
-    updated[key] = existing[key] ?? [];
-  }
-  Deno.writeTextFileSync(`${dir}/meta.json`, JSON.stringify(updated, null, "\t"));
+function isTemplateDirectory(dir: string): boolean {
+  return path.resolve(dir).split(/[\\/]/).includes("templates");
 }
 
-function buildIndex(dir: string, noMeta = false) {
+function updateSearch(dir: string, result: Result, existing: SearchIndex) {
+  const current = [...collectLeafKeys(result)].sort();
+  const withEmpty = isTemplateDirectory(dir);
+  const entries = current
+    .filter((key) => existing[key] || withEmpty)
+    .map((key) => `  ${JSON.stringify(key)}: ${JSON.stringify(existing[key] ?? { tags: [] })}`);
+  if (entries.length === 0) return;
+  Deno.writeTextFileSync(`${dir}/search.json`, `{\n${entries.join(",\n")}\n}\n`);
+}
+
+function buildIndex(dir: string) {
   const changedFiles = getChangedFiles();
   const existing = loadExistingIndex(dir);
+  const existingSearch = loadExistingSearch(dir);
   const result = walkDir(dir, changedFiles, existing);
   Deno.writeTextFileSync(`${dir}/index.json`, JSON.stringify(result, null, "\t"));
-  if (!noMeta) updateMeta(dir, result);
+  updateSearch(dir, result, existingSearch);
 }
 
-const args = Deno.args;
-const dir = args[0];
-const noMeta = args.includes("--no-meta");
-
-buildIndex(dir, noMeta);
+buildIndex(Deno.args[0]);

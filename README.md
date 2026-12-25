@@ -49,6 +49,14 @@ Put icon files under `assets/shapes` and run `build.ts` with `--no-meta`:
 $ deno run --allow-read --allow-write --allow-run build.ts ./assets/shapes/TARGET_DIRECTORY --no-meta
 ```
 
+### Nicknames
+`meta.json` of external icons is written by hand, and only has icons that need other names than their file name to be found.
+e.g. `"Arch_Amazon-Simple-Queue-Service_64.svg": ["sqs", "queue"]`
+
+- Put the most common one first. The local MCP server prioritizes it.
+- Both the icon panel of the app and the local MCP server use it for searching.
+- `--no-meta` keeps this file as it is. When icon files are renamed or removed, update it as well.
+
 ## Template SVGs
 Put template files under `assets/templates` and run `build.ts`:
 

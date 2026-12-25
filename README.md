@@ -46,7 +46,7 @@ $ deno run --allow-read --allow-write --allow-run build.ts ./assets/TARGET_DIREC
 Write the words by hand. The script keeps them, and:
 
 - New templates are added with empty tags. Icons aren't added, because their file names are mostly enough.
-- Removed files are dropped. When a file is renamed, move its words to the new name before running the script.
+- Removed files are dropped, and the script prints their words. When a file is renamed, move its words to the new name before running the script.
 
 `meta.json` in `assets/templates` is the previous format for old versions of the app. It's no longer updated, and can be deleted when those versions are no longer used.
 
@@ -68,7 +68,7 @@ $ deno run --allow-read --allow-write --allow-run build.ts ./assets/templates/TA
 
 Delete all files but `*.svg`
 ```
-find ./assets/shapes/NAME -type f ! -name '*.svg' -exec rm -rf {} \;
+find ./assets/shapes/NAME -type f ! -name '*.svg' ! -name '*.json' -exec rm -rf {} \;
 ```
 
 ## Local server

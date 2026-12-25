@@ -109,8 +109,13 @@ function updateSearch(dir: string, result: Result, existing: SearchIndex) {
   const entries = current
     .filter((key) => existing[key] || withEmpty)
     .map((key) => `  ${JSON.stringify(key)}: ${JSON.stringify(existing[key] ?? { tags: [] })}`);
-  if (entries.length === 0) return;
-  Deno.writeTextFileSync(`${dir}/search.json`, `{\n${entries.join(",\n")}\n}\n`);
+  const keys = new Set(current);
+  Object.entries(existing).forEach(([key, words]) => {
+    if (keys.has(key) || !(words.aka?.length || words.tags?.length)) return;
+    console.warn(`Dropped words of a missing file: ${JSON.stringify(key)}: ${JSON.stringify(words)}`);
+  });
+  if (entries.length === 0 && Object.keys(existing).length === 0) return;
+  Deno.writeTextFileSync(`${dir}/search.json`, entries.length > 0 ? `{\n${entries.join(",\n")}\n}\n` : "{}\n");
 }
 
 function buildIndex(dir: string) {
